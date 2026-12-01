@@ -7,3 +7,5 @@ python-multipart==0.0.32
 sqlalchemy>=2.0
 asyncpg>=0.29
 yamllint>=1.35
+python-multipart
+greenlet==3.5.6

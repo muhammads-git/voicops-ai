@@ -275,6 +275,16 @@ Any service mentioned that is NOT in that list goes into "unsupported" instead, 
 If there are no unsupported services, return an empty list for "unsupported".
 Set "deploy_cloud" to true only when the user explicitly mentions cloud deployment, Alibaba Cloud, cloud infrastructure, "on the cloud", or "deploy to the cloud", or "make a deployment ready script". Otherwise set it to false."""
 
+""" build dockerfile and mysql compose...."""
+# intent = {'services':[]}
+# for t in transcript:
+#     if t in SUPPORTED_SERVICES:
+#         intent["services"].append(t)
+#     return intent
+
+""" My solution to replace unneccarry AI intent generation from transcript
+     to loop over transcript and see if the words in transcript match the supported services..."""
+
 
 async def extract_intent(transcript: str) -> dict:
     try:

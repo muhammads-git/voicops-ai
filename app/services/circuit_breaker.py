@@ -36,6 +36,8 @@ class CircuitBreaker:
 
     def record_success(self):
         """Reset failure tracking on success."""
+        """ What if instead of direct taking failure count to one, we decrement 1 each time, until it reaches 0
+            then just directly update state to closed """
         self.failure_count = 0
         self.state = "closed"
 
@@ -53,7 +55,7 @@ class CircuitBreaker:
     async def call(self, func, *args, **kwargs):
         """
         Call an async function through the circuit breaker.
-        Raises CircuitOpenError if the circuit is open.
+        Raises CircuitOpenError if the circuit is open. 
         """
         if self.state == "open":
             elapsed = time.time() - self.last_failure_time

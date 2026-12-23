@@ -1,5 +1,3 @@
-# --- build_config: turns extracted services into deployable files ---
-
 import logging
 
 logger = logging.getLogger(__name__)

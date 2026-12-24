@@ -7,8 +7,9 @@ import asyncio
 logger = logging.getLogger(__name__)
 
 
-class CircuitOpenError(Exception):
-    """Raised when the circuit breaker is open and rejecting requests."""
+class ShortCircuit(Exception):
+    """Raised when the circuit breaker is open and rejecting requests.
+        That is when short circuit has happened... haha"""
     pass
 
 
@@ -58,7 +59,7 @@ class CircuitBreaker:
     async def call(self, func, *args, **kwargs):
         """
         Call an async function through the circuit breaker.
-        Raises CircuitOpenError if the circuit is open. 
+        Raises ShortCircuit if the circuit is open. 
         """
         if self.state == "open":
             elapsed = time.time() - self.last_failure_time
@@ -66,28 +67,28 @@ class CircuitBreaker:
                 self.state = "half-open"
                 logger.info("Circuit breaker transitioning to half-open — testing with one request")
             else:
-                raise CircuitOpenError("Service temporarily unavailable (circuit breaker open)")
+                raise ShortCircuit("Service temporarily unavailable (circuit breaker open)")
         if self.state == "half-open":
             """ check state
                 acquire lock and release lock.
             """
-            if not self.half_open_request_in_progress:
+            async with self.lock: # acquires the lock......
+                if self.half_open_request_in_progress:
+                    ShortCircuit("Probe is already reserved....")
                 self.half_open_request_in_progress = True
-                # acquire lock
-                if not self.lock.locked():
-                    self.lock.acquire() # acquire a lock
-                    try:
-                        result = await func(*args, **kwargs)
-                        self.record_success()
-                        return result
-                    except Exception as e:
-                        self.record_failure()
-                        raise
-                    finally:
-                        await self.lock.release()
-
-
-
+            # lock automatically released when the thread comes outside the blockk
+            # call the api outside the block.... why?
+            try:
+                result = await func(*args,**kwargs)
+                self.record_success()
+                return result
+            except Exception as e:
+                self.record_failure()
+                raise 
+            finally:   # must run blockkkk.
+                # probe transitions to false
+                self.half_open_request_in_progress=False
+        # if circuit is open....    
         try:
             result = await func(*args, **kwargs)
             self.record_success()

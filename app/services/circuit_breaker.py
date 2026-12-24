@@ -2,6 +2,7 @@
 
 import time
 import logging
+import asyncio
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,8 @@ class CircuitBreaker:
         self.cooldown_seconds = cooldown_seconds
         self.failure_count = 0
         self.last_failure_time = 0.0
+        self.half_open_request_in_progress = False
+        self.lock = asyncio.Lock()
         self.state = "closed"
 
     def record_success(self):
@@ -64,6 +67,26 @@ class CircuitBreaker:
                 logger.info("Circuit breaker transitioning to half-open — testing with one request")
             else:
                 raise CircuitOpenError("Service temporarily unavailable (circuit breaker open)")
+        if self.state == "half-open":
+            """ check state
+                acquire lock and release lock.
+            """
+            if not self.half_open_request_in_progress:
+                self.half_open_request_in_progress = True
+                # acquire lock
+                if not self.lock.locked():
+                    self.lock.acquire() # acquire a lock
+                    try:
+                        result = await func(*args, **kwargs)
+                        self.record_success()
+                        return result
+                    except Exception as e:
+                        self.record_failure()
+                        raise
+                    finally:
+                        await self.lock.release()
+
+
 
         try:
             result = await func(*args, **kwargs)

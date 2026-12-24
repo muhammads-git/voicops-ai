@@ -278,9 +278,9 @@ Set "deploy_cloud" to true only when the user explicitly mentions cloud deployme
 """ build dockerfile and mysql compose...."""
 # intent = {'services':[]}
 # for t in transcript:
-#     if t in SUPPORTED_SERVICES:
+#     if transcript[t] in SUPPORTED_SERVICES:
 #         intent["services"].append(t)
-#     return intent
+# return intent
 
 """ My solution to replace unneccarry AI intent generation from transcript
      to loop over transcript and see if the words in transcript match the supported services..."""

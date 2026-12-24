@@ -24,6 +24,7 @@ KNOWN_CORRECTIONS = {
     "nordjust": "nodejs",
     "not just": "nodejs",
     "not js": "nodejs",
+    "not chess":"nodejs",
     "notjs": "nodejs",
     "node js": "nodejs",
     "node.js": "nodejs",

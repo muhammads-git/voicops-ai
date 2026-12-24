@@ -77,7 +77,7 @@ class CircuitBreaker:
                     ShortCircuit("Probe is already reserved....")
                 self.half_open_request_in_progress = True
             # lock automatically released when the thread comes outside the blockk
-            # call the api outside the block.... why?
+            # call the api outside the block.... 
             try:
                 result = await func(*args,**kwargs)
                 self.record_success()

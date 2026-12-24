@@ -10,7 +10,7 @@ from app.services.extract_intent import extract_intent,normalize_transcript,buil
 from app.services.build_configs import build_config
 from app.services.build_terraform import build_terraform
 from app.services.self_healing import heal_dockerfile, heal_terraform, heal_compose
-from app.services.circuit_breaker import CircuitBreaker, CircuitOpenError
+from app.services.circuit_breaker import CircuitBreaker, ShortCircuit
 from app.database import async_session
 from app.models import RequestLog
 
@@ -50,7 +50,7 @@ async def generate_config(audio: UploadFile):
     # Step 1: audio -> transcript (with circuit breaker)
     try:
         transcript = await speech_breaker.call(speech_to_text, audio_bytes)
-    except CircuitOpenError:
+    except ShortCircuit:
         raise HTTPException(status_code=503, detail="Speech service temporarily unavailable")
     except Exception as e:
         print(f"[ERROR] Step 1 (speech-to-text): {e}")
@@ -73,7 +73,7 @@ async def _process_intent(transcript: str, start_time: float):
     try:
         print(f"[STEP 2] Transcript: {transcript}")
         intent = await intent_breaker.call(extract_intent, normalize_transcript(transcript))
-    except CircuitOpenError:
+    except ShortCircuit:
         raise HTTPException(status_code=503, detail="Intent service temporarily unavailable")
     except Exception as e:
         print(f"[ERROR] Step 2 (intent extraction): {e}")
